@@ -2,7 +2,7 @@
 
 ## Q1.1: L'*Autorité* peut *accéder* à *toutes les informations* médicales si elle le désire
 
-Faux, l'autorité ne stocke aucune info médicale et n'a pas d'interaction avec le store (hormis la distribution de la
+Faux, l'autorité ne stocke aucune info médicale et n'a pas d'interaction avec le fournisseur (hormis la distribution de la
 clef publique (étape 0)).
 
 ## Q1.2: L'*Autorité* peut *déterminer* avec *quel médecins* un patient *partage* ses données
@@ -13,7 +13,7 @@ Faux, c'est le patient qui peut atténuer et transmettre son biscuit (étape 3).
 ## Q1.3: Un *fournisseur* peut *déterminer* tous les *médecins* avec lesquels un patient *partage ses données*
 
 FAux, le fournisseur ne voit que les demandes d'accès qui lui sont directement addressées (avec un biscuit
-valide (étape4)). Il ne connait que l'activité sur son propre serveur, il ne sait pas par exemple, si un patient
+valide (étape 4)). Il ne connait que l'activité sur son propre serveur, il ne sait pas par exemple, si un patient
 à contacté un autre fournisseur.
 
 ## Q1.4: Un *médecin* peut *partager des données* auquelles il a accès *autre médecin*, *sans* le *consentement* du patient.
@@ -24,6 +24,7 @@ aux données, mais pas sa redistribution.
 # Q2: *Quelle URL* pouvez-vous utiliser pour enregistrer un médecin ? Sous *quelle CWE* pourrait-t-on classer cette vulnérabilité ?
 
 Adresse : `/register?doctor=true`
+
 CWE-285 : Improper Autorization, dans `directory.rs` (dans le register), il y a un `doctor` qui est optionnel et qui est
 accepté dans l'URL sans aucune vérification et validation.
 
@@ -98,8 +99,13 @@ Il est possible d'obtenir la liste des rapport avec `cargo run -- list`, ensuite
 # Q12.2:  *tous les rapports* concernant les problèmes de coeur (*keyword* "heart"), et *postérieurs* au *1er janvier 2010*
 
 `cargo run -- lock 'check if keyword($k), $k.contains("heart"), report_time($time), $time > 2010-01-01T00:00:00Z'`
+
 Il faut ajouter l'heure à la date, en faisant `cargo run -- list` la date est bizarre en ne mettant pas l'heure.
 
 # Q12.3: *tous les rapports* par un *médecin* particulier
 
-`cargo run -- lock 'check if author($a), $a == 1'`
+`cargo run -- lock 'check if author($a), $a == <ID_MEDECIN>'`
+
+On pourrait aussi spécifier une opération pour le médecin, comme ceci (avec "read-only" comme opération) :
+
+`cargo run -- lock 'check if author($a), $a == <ID_MEDECIN>, operation($o), $o == "<NOM_OPERATION>"'`
