@@ -106,6 +106,6 @@ Il faut ajouter l'heure à la date, en faisant `cargo run -- list` la date est b
 
 `cargo run -- lock 'check if author($a), $a == <ID_MEDECIN>'`
 
-On pourrait aussi spécifier une opération pour le médecin, comme ceci (avec "read-only" comme opération) :
+On pourrait aussi spécifier une opération pour le médecin, comme ceci (avec "read-report" comme opération) :
 
 `cargo run -- lock 'check if author($a), $a == <ID_MEDECIN>, operation($o), $o == "<NOM_OPERATION>"'`

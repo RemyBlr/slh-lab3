@@ -26,7 +26,26 @@ impl Authorizer {
     pub fn new(pubkey: PublicKey) -> Self {
         let policy = authorizer!(r#"
 
-        allow if user($user), patient($user);
+        // allow if user($user), patient($user);
+
+        // Implémentation C10
+
+        // Les patients peuvent lire et modifier leurs informations personnelles
+        allow if user($user), patient($user), operation("read-patient");
+        allow if user($user), patient($user), operation("write-patient");
+
+        // Les patients peuvent lire les rapports les concernant
+        allow if user($user), patient($user), operation("read-report");
+
+        // L’auteur d’un rapport peut lire ce rapport
+        allow if  user($user), author($user), operation("read-report");
+
+        // Les médecins peuvent lire les informations personnelles de tout le monde.
+        allow if user($user), is_doctor($user, true), operation("read-patient");
+
+        // Seuls les médecins peuvent créer de nouveaux rapports
+        // et ils doivent être l’auteur du nouveau rapport
+        allow if user($user), is_doctor($user, true),author($user), operation("create-report");
 
         "#);
 

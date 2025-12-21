@@ -8,6 +8,10 @@ use rocket::serde::json::Json;
 use rocket::{get, launch, post, routes, State};
 
 use serde::{Deserialize, Serialize};
+// C13
+use validator::Validate;
+// C14
+use zxcvbn::{zxcvbn, Score};
 
 use karamel::db::JsonFile;
 use karamel::model::*;
@@ -36,6 +40,15 @@ struct DirectoryState {
 
     /// Utilisateurs enregistrés (login => données)
     users: BTreeMap<String, UserData>,
+}
+
+// C13
+// Vérification que l'email est valide lors de l'enregistrement
+// Besoin d'ajouter "features = ["derive"]" dans le Cargo.toml pour utliser #[validate(email)]
+#[derive(Validate)]
+struct ValidatedEmail<'a> {
+    #[validate(email)]
+    user: &'a str,
 }
 
 /* Les fonctions suivantes sont les routes HTTP exposées par le service. */
@@ -99,6 +112,30 @@ async fn register(
     login: Json<Login>,
 ) -> Result<Json<UserID>, Status> {
     let Json(Login { user, password }) = login;
+
+    // C13
+    // Instance de ValidateEmail pour vérifier le format de l'email
+    let validated_email = ValidatedEmail {user: &user};
+
+    // validate() vérifie le champ #[validate(email)]
+    if validated_email.validate().is_err() {
+        return Err(Status::BadRequest); // 400 Bad Request si l'email n'est pas valide
+    }
+
+    // C14
+    let inputs = &[user.as_str()];
+
+    // Calcul de l'entropie du mot de passe
+    let entropy = zxcvbn(&password, inputs);
+
+    // Si le score est 0, 1 ou 2 le mdp est trop faible
+    if matches!(entropy.score(), Score::Zero | Score::One | Score::Two) {
+        if let Some(feedback) = entropy.feedback() {
+            // Log de pourquoi le mdp est trop faible
+            tracing::warn!("Password too weak: {:?}", feedback);
+        }
+        return Err(Status::BadRequest); // 400 Bad Request
+    }
 
     let doctor = doctor.unwrap_or_default();
 
